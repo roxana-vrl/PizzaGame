@@ -315,6 +315,19 @@ fieldset { border: 0; margin: 12px 0;  }
     width: 24px;
     height: 24px;
     line-height: 24px;
+    /* Correct ingredient feedback */
+#pizzaFeedback.correctFeedback {
+    background-color: #e8f5e9;
+    color: #216b32;
+    border-color: #269143;
+}
+
+/* Wrong ingredient feedback */
+#pizzaFeedback.wrongFeedback {
+    background-color: #ffebee;
+    color: #b71c1c;
+    border-color: #d32f2f;
+}
     border-radius: 50%;
     background: #216b38;
     color: white;
