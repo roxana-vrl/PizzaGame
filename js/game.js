@@ -88,11 +88,22 @@ function countdown(seconds) { // Start the level timer
     },1000);
 }
 function wrong(id, message) { // Handle a wrong answer
-    lives--; 
-    update(); 
-    el(id).textContent = message; 
-    if (id === 'pizzaFeedback' && lives > 0) { randomSound(wrongSounds); } // Play feedback only for pizza mistakes
-    if (lives <= 0) { finish(false); } 
+
+    // Only lose lives during the pizza levels
+    if (id === 'pizzaFeedback') {
+        lives--;
+    }
+
+    update();
+    el(id).textContent = message;
+
+    if (id === 'pizzaFeedback' && lives > 0) {
+        randomSound(wrongSounds);
+    }
+
+    if (lives <= 0) {
+        finish(false);
+    }
 }
 el('startForm').onsubmit = function(event) { // Check the name before starting
     event.preventDefault(); // Stop the page from reloading
