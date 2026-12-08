@@ -96,6 +96,12 @@ function wrong(id, message) { // Handle a wrong answer
 
     update();
     el(id).textContent = message;
+    // Show red feedback for a wrong ingredient
+    if (id === 'pizzaFeedback') {
+        el(id).classList.remove('correctFeedback');
+        el(id).classList.add('wrongFeedback');
+    }
+    
 
     if (id === 'pizzaFeedback' && lives > 0) {
         randomSound(wrongSounds);
@@ -163,7 +169,7 @@ function washAction(action) { // Check the washing order
     if (action === 'food') {
     el('washFeedback').textContent = 'Wash your hands before touching food!';
     return;
-} // Food is locked until hands are clean
+}// Food is locked until hands are clean
     if (action === 'wash' && step === 2 && el('washTime').hidden === false) { return; } // Do not restart the wash timer
     if (action !== steps[step]) { wrong('washFeedback',instructions[step]); return; } 
     if (action === 'wash') { // Start the 5 second wash
@@ -241,7 +247,9 @@ function loadPizza() { // Load the next pizza order
         button.onpointerdown = dragStart; // Start dragging with mouse or touch
         el('ingredients').appendChild(button); 
     }
-    el('pizzaFeedback').textContent = 'Your customer is waiting!'; 
+    el('pizzaFeedback').textContent = 'Your customer is waiting!';
+    // Reset the feedback colour for the next pizza
+    el('pizzaFeedback').classList.remove('correctFeedback', 'wrongFeedback'); 
     show('payment',false); show('nextPizza',false); 
     countdown(75-level*5); // Reduce the time for each new order
     // Play a reminder if the player needs more time
@@ -298,6 +306,9 @@ function addIngredient(item) { // Check the selected ingredient
     }
     topping('playerPizza',item,index); 
     el('pizzaFeedback').textContent = 'Great job, little chef!'; // Show positive feedback
+    // Show green feedback for a correct ingredient
+    el('pizzaFeedback').classList.remove('wrongFeedback');
+    el('pizzaFeedback').classList.add('correctFeedback');
     if (added.length !== recipes[level].length) { randomSound(correctSounds); } // Play a sound if more ingredients are needed
     if (added.length === recipes[level].length) { // Check if the pizza is complete
         if (level === recipes.length-1) { gameElapsed = Math.round(performance.now()-gameStartedAt); } // Stop the stopwatch at the final correct ingredient
