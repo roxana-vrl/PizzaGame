@@ -1,0 +1,324 @@
+/* Include border and padding in the width */
+* { box-sizing: border-box; }
+/* Hide unused screens */
+[hidden] { display: none !important; }
+body {
+    margin: 0; 
+    font-family: 'Trebuchet MS', Arial, sans-serif; 
+    font-size: 18px; 
+    color: #432719; 
+    background: #ffe6b8 url('../images/cheerful_pizzeria_town_adventure.png') center top / cover fixed; /* Restaurant background image */
+}
+header, #hud {
+    display: flex; 
+    flex-wrap: wrap; /* Wrap items on small screens */
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 10px; 
+    padding: 10px 20px; 
+    background: #fff8e9; 
+    border-radius: 14px; 
+}
+header strong { font-size: 30px; color: #a83819;  }
+main { max-width: 1200px; margin: 12px auto; padding: 0 12px; /* Centre the game area */ }
+.panel { background: #fffaf0; border: 3px solid #e7ad63; border-radius: 20px; padding: 16px; text-align: center; /* Background for each screen */ }
+#menu, #results { max-width: 760px; margin: 20px auto;  }
+h1 { font-size: 32px; margin: 8px 0;  }
+h2 { font-size: 23px; margin: 8px 0;  }
+p { margin: 10px 0;  }
+button, input { font: inherit;  }
+button { min-height: 48px; padding: 10px 16px; margin: 4px; border: 2px solid #b66a24; border-radius: 12px; background: #fff; color: #432719; font-weight: bold; cursor: pointer; /* Button size and style */ }
+button:focus-visible, input:focus-visible { outline: 4px solid #0759b5; outline-offset: 3px; /* Show keyboard focus */ }
+button:disabled { opacity: .65; cursor: default;  }
+.primary { background: #216b38; color: white; border-color: #164b27; font-size: 23px;  }
+#playerName { display: block; width: 90%; max-width: 350px; margin: 10px auto; padding: 12px; border: 2px solid #80522e; border-radius: 10px;  }
+fieldset { border: 0; margin: 12px 0;  }
+.avatarChoice { display: inline-flex; align-items: center; padding: 8px;  }
+.avatarChoice img { width: 110px; border-radius: 18px;  }
+.avatarChoice input:checked + img { outline: 4px solid #216b38; /* Show selected chef */ }
+#hud { position: sticky; top: 0; z-index: 5; margin-bottom: 10px; font-size: 21px; font-weight: bold; /* Status stays visible when scrolling */ }
+#hud div { display: flex; align-items: center; gap: 8px;  }
+#chef { width: 58px; border-radius: 12px;  }
+#hearts { font-size: 27px;  }
+.wash { background: #eaf8ff; border-color: #8ccbe5;  }
+.washScene { position: relative; width: 100%; max-width: 480px; margin: auto;  }
+.washScene > img:first-child { width: 100%; display: block; border-radius: 14px;  }
+#handArea { position: absolute; width: 65%; left: 17.5%; bottom: 8%; pointer-events: none; /* Keep the hands above the sink */ }
+#hands { width: 100%; display: block; user-select: none;  }
+#dirt { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.8s linear; /* Fade dirt without blocking touch */ }
+.dirtSpot { position: absolute; color: #754322; font-size: clamp(12px, 3vw, 26px); text-shadow: 2px 2px #9d6a3e;  }
+#bubbles { position: absolute; left: 23%; top: 32%; font-size: clamp(20px, 4vw, 38px); pointer-events: none; /* Soap on hands until rinse */ }
+#washReminder { font-size: 17px; font-weight: bold; color: #234e68;  }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;  }
+.actions button { width: 112px; padding: 6px; margin: 0; font-size: 16px;  }
+.actions img { display: block; width: 100%; height: 70px; object-fit: contain; /* Keep ingredient image proportions */ }
+#ingredients button { touch-action: none; user-select: none; /* Stop scrolling when dragging ingredients */ }
+.pizzas { display: flex; align-items: flex-start; gap: 24px; justify-content: center; /* Pizzas next to each other */ }
+.pizzas > div { width: 48%; max-width: 420px; min-width: 0;  }
+.pizza { position: relative; width: 100%; aspect-ratio: 1; z-index: 0; /* Pizza area for the base and toppings */ }
+.base { width: 100%; height: 100%; object-fit: contain;  }
+.topping { position: absolute; height: auto; transform: translate(-50%, -50%); pointer-events: none; /* Position toppings from their centre */ }
+.recipe { font-weight: bold; background: #ffe6b8; border-radius: 12px; padding: 10px;  }
+.feedback { min-height: 2.8em; font-size: 20px; font-weight: bold; color: #205e32; /* Space for feedback messages */ }
+#payment { font-size: 25px; font-weight: bold; color: #795000; padding: 8px;  }
+#resultAvatar { width: 110px; border-radius: 15px;  }
+#leaderboard { max-width: 440px; margin: 15px auto; text-align: left;  }
+#leaderboard li { padding: 10px; background: #ffe6b8; margin-bottom: 6px; border-radius: 8px; overflow-wrap: anywhere; /* Allow long names to wrap */ }
+.dragGhost { position: fixed; width: 85px; height: 85px; object-fit: contain; pointer-events: none; z-index: 20; /* Image that follows the pointer */ }
+@media screen and (max-width: 700px) {
+    body { font-size: 16px;  }
+    header { padding: 6px 10px;  }
+    #hud { padding: 6px; font-size: 17px; gap: 5px;  }
+    #chef { width: 40px;  }
+    .pizzas { gap: 8px;  }
+    .panel { padding: 10px;  }
+    h1 { font-size: 25px;  }
+    h2 { font-size: 18px;  }
+    .actions button { width: 92px;  }
+    .actions img { height: 54px;  }
+}
+
+/* Highlight without changing button size */
+.washHighlight { outline: 4px solid #f0a000; outline-offset: 2px; box-shadow: 0 0 0 7px #ffed84; }
+#washProgress { font-weight: bold; color: #234e68;  }
+#exitGame { margin-left: auto; color: #8b271a;  }
+#hud #exitConfirm { width: 100%; flex-wrap: wrap; justify-content: center;  }
+
+/* Smaller layout during the game */
+.playing header { padding: 4px 12px; gap: 4px;  }
+.playing header strong { font-size: 22px;  }
+.playing header button, .playing #hud button { min-height: 40px; padding: 4px 10px; margin: 0;  }
+.playing main { margin: 4px auto; padding: 0 8px;  }
+.playing #hud { padding: 4px 8px; margin-bottom: 4px; gap: 6px; font-size: 18px;  }
+.playing #chef { width: 40px;  }
+.playing #hearts { font-size: 22px;  }
+.playing .panel { padding: 6px 10px;  }
+.playing h1 { font-size: 24px; margin: 2px 0;  }
+.playing h2 { font-size: 18px; margin: 2px 0;  }
+.playing p { margin: 3px 0;  }
+.playing .pizzas { gap: 12px;  }
+.playing .pizzas > div { width: 48%; max-width: min(420px, 38vh); /* Pizza size based on screen height */ }
+.playing .recipe { padding: 4px;  }
+.playing .actions { gap: 4px;  }
+.playing .actions button { width: 9.5%; min-height: 48px; padding: 3px; font-size: 15px; /* Ten ingredients in one row */ }
+.playing .actions img { height: 48px;  }
+.playing .feedback { min-height: 1.4em; font-size: 18px;  }
+.playing #payment { font-size: 18px; padding: 2px;  }
+.playing .primary { font-size: 20px; min-height: 44px; padding: 4px 12px; margin: 2px;  }
+.playing .washScene { max-width: min(480px, 43vh); /* Sink and hands fit screen height */ }
+.playing #washActions button { width: 15%; max-width: 105px;  }
+.playing #washReminder { font-size: 16px;  }
+@media screen and (max-width: 700px) {
+    .playing #hud { font-size: 16px; gap: 4px;  }
+    .playing #hud div { gap: 3px;  }
+    .playing h1 { font-size: 21px;  }
+    .playing h2 { font-size: 16px;  }
+    .playing .actions button { width: 19%; font-size: 13px; /* Two rows of ingredients */ }
+    .playing .actions img { height: 40px;  }
+    .playing #washActions button { width: 30%; /* Two rows of washing buttons */ }
+    .playing .feedback { font-size: 16px;  }
+    .playing #washReminder { font-size: 15px;  }
+}
+@media screen and (max-height: 650px) {
+    .playing .pizzas > div { max-width: min(420px, 30vh);  }
+    .playing .washScene { max-width: min(480px, 32vh);  }
+    .playing .actions img { height: 34px;  }
+}
+@media screen and (orientation: landscape) and (max-height: 500px) {
+    .playing header strong { font-size: 18px;  }
+    .playing header button, .playing #hud button { min-height: 32px; padding: 2px 6px;  }
+    .playing #chef { width: 30px;  }
+    .playing h1 { font-size: 18px;  }
+    .playing .pizzas > div { max-width: 25vh;  }
+    .playing .actions button { width: 9.5%; font-size: 12px;  }
+    .playing .actions img { height: 26px;  }
+    .playing #washActions button { width: 15%;  }
+    .playing .washScene { max-width: 28vh;  }
+}
+
+/* Set row widths so labels fit */
+.playing #ingredients button { width: calc((100% - 36px) / 10); min-width: 0; overflow-wrap: anywhere;  }
+.playing .base { display: block;  }
+@media screen and (max-width: 700px) and (orientation: portrait) {
+    .playing #ingredients button { width: calc((100% - 16px) / 5);  }
+    .playing #washActions button { width: calc((100% - 8px) / 3);  }
+    .playing #ingredients img { height: 32px;  }
+    .playing #hud { justify-content: space-between;  }
+    .playing #hud button { font-size: 14px;  }
+}
+@media screen and (max-height: 700px) {
+    .playing main { margin: 2px auto; padding: 0 5px;  }
+    .playing .panel { padding: 4px 6px;  }
+    .playing #payment { font-size: 16px;  }
+    .playing .feedback { min-height: 1.2em;  }
+    .playing .primary { min-height: 40px; font-size: 18px;  }
+}
+@media screen and (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
+    .playing header { padding: 2px 6px;  }
+    .playing header button { min-height: 34px;  }
+    .playing header strong { font-size: 18px;  }
+    .playing #hud { padding: 2px 4px; margin-bottom: 2px;  }
+    .playing #chef { width: 30px;  }
+    .playing #hearts { font-size: 19px;  }
+    .playing #hud button { min-height: 34px;  }
+    .playing .pizzas > div { max-width: min(42vw, 22vh);  }
+    .playing .washScene { max-width: 28vh;  }
+    .playing h1 { font-size: 19px;  }
+    .playing p { margin: 2px 0;  }
+    .playing #ingredients button { font-size: 12px; padding: 2px;  }
+    .playing #washActions img { height: 32px;  }
+}
+@media screen and (orientation: landscape) and (max-height: 500px) {
+    .playing header { float: left; padding: 2px 4px; margin: 2px 4px 0 0;  }
+    .playing header strong { display: none;  }
+    .playing header button { font-size: 13px;  }
+    .playing #hud { padding: 2px 4px; margin-bottom: 2px; font-size: 15px; gap: 4px;  }
+    .playing #hud div { gap: 3px;  }
+    .playing #hearts { font-size: 19px;  }
+    .playing #hud button { font-size: 13px;  }
+    .playing .panel { clear: both;  }
+    .playing h1 { font-size: 17px; margin: 1px 0;  }
+    .playing p { font-size: 14px; margin: 1px 0;  }
+    .playing h2 { font-size: 14px; margin: 1px 0; min-height: 32px;  }
+    .playing .pizzas > div { max-width: 27vh;  }
+    .playing .actions button { min-height: 44px; padding: 2px; font-size: 12px;  }
+    .playing .actions img { height: 22px;  }
+    .playing #payment { display: inline-block; font-size: 14px; padding: 2px;  }
+    .playing .primary { min-height: 34px; font-size: 16px; margin: 1px;  }
+    .playing .washScene { max-width: 30vh;  }
+    .playing #washReminder { font-size: 14px;  }
+}
+@media screen and (max-width: 370px) and (max-height: 700px) and (orientation: portrait) {
+    .playing .pizzas > div { max-width: 19vh;  }
+    .playing #ingredients button { font-size: 12px;  }
+    .playing #payment { padding: 0;  }
+}
+
+/* Layout for laptops */
+@media screen and (min-width: 701px) and (min-height: 501px) {
+    .playing main { max-width: 1320px; margin: 2px auto; padding: 0 6px;  }
+    .playing header { padding: 2px 12px;  }
+    .playing #hud { padding: 2px 8px; font-size: 19px;  }
+    .playing #chef { width: 44px;  }
+    .playing #hearts { font-size: 25px;  }
+    .playing header button, .playing #hud button { min-height: 44px;  }
+    .playing h1 { font-size: 25px; margin: 1px 0;  }
+    .playing h2 { font-size: 20px; margin: 1px 0;  }
+    .playing p { margin: 2px 0;  }
+    .playing .pizzas > div { max-width: min(470px, calc(100vh - 350px)); /* Use remaining height for pizzas */ }
+    .playing .actions button { font-size: 16px; padding: 3px; min-height: 52px;  }
+    .playing .actions img { height: 66px;  }
+    .playing #payment { display: inline-block; font-size: 18px; padding: 2px;  }
+    .playing .primary { min-height: 44px; font-size: 20px;  }
+    .playing .washScene { max-width: min(480px, calc((100vh - 340px) * 1.5)); /* More space for sink above buttons */ }
+    .playing #washActions button { max-width: 125px;  }
+}
+@media screen and (min-width: 701px) and (min-height: 501px) and (max-height: 700px) {
+    .playing .actions img { height: 58px;  }
+    .playing .pizzas > div { max-width: min(440px, calc(100vh - 325px));  }
+}
+@media screen and (max-width: 700px) and (orientation: portrait) {
+    .playing .pizzas > div { max-width: 44vw;  }
+    .playing #ingredients img { height: 44px;  }
+    .playing #ingredients button { font-size: 14px;  }
+    .playing .primary { min-height: 44px;  }
+}
+/* Header and game info on wide screens */
+@media screen and (min-width: 1000px) and (min-height: 501px) {
+    .playing header { float: left; margin: 2px 6px 0 6px; gap: 8px;  }
+    .playing #hud { gap: 8px;  }
+    .playing .panel { clear: both;  }
+    .playing .pizzas > div { max-width: min(470px, calc(100vh - 370px));  }
+    .playing .washScene { max-width: min(480px, calc((100vh - 370px) * 1.5));  }
+}
+@media screen and (min-width: 701px) and (max-width: 999px) and (min-height: 501px) and (max-height: 700px) {
+    .playing .pizzas > div { max-width: max(190px, calc(100vh - 415px));  }
+    .playing .washScene { max-width: max(220px, calc((100vh - 410px) * 1.5));  }
+}
+/* Header on short phones */
+@media screen and (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
+    .playing header { float: left; margin: 2px 4px 0 4px;  }
+    .playing header strong { display: none;  }
+    .playing .panel { clear: both;  }
+    .playing #ingredients img { height: 40px;  }
+    .playing #ingredients button { font-size: 13px;  }
+    .playing #payment { display: inline-block;  }
+}
+
+/* Centre the main menu */
+.menuScreen main { min-height: calc(100vh - 94px); display: flex; align-items: center; justify-content: center;  }
+#menu { width: 100%; max-width: 790px; margin: 12px auto; padding: 24px 30px;  }
+#menu h1 { font-size: 44px; margin: 4px 0 10px;  }
+#menu #playerName { max-width: 420px; padding: 15px; font-size: 20px;  }
+#menu fieldset { display: flex; justify-content: center; gap: 24px; margin: 8px 0; padding: 6px;  }
+#menu .avatarChoice { flex-direction: column-reverse; gap: 9px; padding: 6px; /* Radio button below each chef */ }
+#menu .avatarChoice img { width: 150px; height: auto;  }
+#menu .avatarChoice input { width: 22px; height: 22px; margin: 0; accent-color: #216b38;  }
+.menuButtons { display: flex; justify-content: center; gap: 12px;  }
+.menuButtons button { width: 46%; max-width: 260px; min-height: 60px; margin: 0; font-size: 22px;  }
+.menuButtons .primary { font-size: 24px;  }
+#menu #nameError:empty { display: none; /* Hide empty error space */ }
+@media screen and (max-width: 700px) {
+    .menuScreen main { min-height: calc(100vh - 82px);  }
+    #menu { padding: 16px 10px;  }
+    #menu h1 { font-size: 36px;  }
+    #menu fieldset { gap: 10px;  }
+    #menu .avatarChoice img { width: 125px; max-width: 34vw;  }
+    .menuButtons button { width: 48%; padding: 8px 5px; font-size: 17px; min-height: 52px;  }
+    .menuButtons .primary { font-size: 19px;  }
+}
+@media screen and (max-height: 650px) {
+    #menu { padding-top: 12px; padding-bottom: 12px;  }
+    #menu .avatarChoice img { width: 115px;  }
+}
+/* Show a tick on finished washing steps */
+#washActions .washDone { position: relative; opacity: 1;  }
+#washActions .washDone img { opacity: .5;  }
+#washActions .washDone::after { content: "✓"; position: absolute; top: 2px; right: 3px; color: white; background: #216b38; border-radius: 50%; width: 24px; height: 24px; line-height: 24px; font-size: 18px; /* Add tick without moving buttons */ }
+
+/* Move the hands during washing */
+#handArea.washbing { animation: rubHands 0.65s ease-in-out infinite;  }
+@keyframes rubHands {
+    0%, 100% { transform: translateX(-5%);  }
+    50% { transform: translateX(5%);  }
+}
+/* Washing layout for larger screens */
+@media screen and (min-width: 1000px) and (min-height: 600px) {
+    .playing #wash { max-width: 1240px; min-height: calc(100vh - 105px); margin: 8px auto; padding: 8px 16px; display: flex; flex-direction: column; justify-content: center;  }
+    .playing #wash .washScene { max-width: min(620px, calc((100vh - 435px) * 1.5));  }
+    .playing #washActions { gap: 10px;  }
+    .playing #washActions button { width: 15%; max-width: 155px; padding: 5px; font-size: 18px;  }
+    .playing #washActions img { height: 76px;  }
+    .playing #wash h1 { font-size: 28px;  }
+    .playing #washProgress, .playing #washStep { font-size: 20px;  }
+    .playing #washReminder { font-size: 17px;  }
+    .playing #openKitchen { align-self: center;  }
+}
+@media screen and (min-width: 1000px) and (min-height: 600px) and (max-height: 700px) {
+    .playing #washActions img { height: 62px;  }
+}
+
+/* Mark correctly used ingredients without changing the button size. */
+#ingredients button.used {
+    position: relative;
+    background: #e1f4df;
+    border-color: #216b38;
+    opacity: 1;
+    cursor: default;
+}
+#ingredients button.used img { opacity: .55; }
+#ingredients button.used::after {
+    content: "\2713";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    border-radius: 50%;
+    background: #216b38;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    pointer-events: none;
+}

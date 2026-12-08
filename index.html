@@ -1,0 +1,126 @@
+<!--Roxana Virlan 2026-->
+<!--Pizza Rush - Little Chefs-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Page size for mobile and tablet -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pizza Rush - Little Chefs</title>
+    <!-- Link to CSS file -->
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Load JS when the page is ready -->
+    <script src="js/game.js" defer></script>
+</head>
+<body>
+    <!-- Game title and sound button on all screens -->
+    <header><strong>🍕 Pizza Rush</strong><button id="sound" type="button">Sound: On</button></header>
+    <main>
+        <!-- Get the player name and chef choice -->
+        <section id="menu" class="panel">
+            <h1>Little Chefs</h1>
+            <p>Learn to make pizza!</p>
+            <form id="startForm">
+                <!-- Label for the name input -->
+                <label for="playerName">Your chef name</label>
+                <input id="playerName" maxlength="20" autocomplete="off" required placeholder="Your first name">
+                <!-- Only one chef can be selected -->
+                <fieldset><legend>Choose your chef</legend>
+                    <label class="avatarChoice"><input type="radio" name="avatar" value="avatar_boy" checked><img src="images/avatar_boy.png" alt="Boy chef"></label>
+                    <label class="avatarChoice"><input type="radio" name="avatar" value="avatar_girl"><img src="images/avatar_girl.png" alt="Girl chef"></label>
+                </fieldset>
+                <p id="nameError" role="alert"></p>
+                <!-- Menu buttons. Leaderboard does not submit the form -->
+                <div class="menuButtons">
+                    <button class="primary" type="submit">Start Game</button>
+                    <button id="showBoard" type="button">Leaderboard</button>
+                </div>
+            </form>
+        </section>
+        <!-- Game info for washing and making pizza -->
+        <section id="hud" hidden aria-label="Game information">
+            <div><img id="chef" alt="Your chef"><strong id="chefName"></strong></div>
+            <div id="hearts" aria-label="3 lives">❤️❤️❤️</div>
+            <div>⏱ <span id="time">0</span>s</div>
+            <div>🪙 <span id="coins">0</span> coins</div>
+            <!-- Exit button during the game -->
+            <button id="exitGame" type="button">Exit Game</button>
+            <!-- Ask the player before exiting -->
+            <div id="exitConfirm" hidden role="group" aria-label="Exit game confirmation">
+                <span>Are you sure you want to leave the game?</span>
+                <button id="exitYes" type="button">Yes, leave</button>
+                <button id="exitNo" type="button">Keep playing</button>
+            </div>
+        </section>
+        <!-- Images for washing hands -->
+        <section id="wash" class="panel wash" hidden>
+            <h1 tabindex="-1" id="washTitle">Level 1 - Wash your hands</h1>
+            <!-- Current step and instruction -->
+            <p id="washProgress" aria-live="polite">Step 1 of 5</p>
+            <p id="washStep">Wet your hands first!</p>
+            <div class="washScene">
+                <!-- Sink background behind the hands -->
+                <img src="images/sink.png" alt="Sink with running water">
+                <!-- Hands move when Wash is pressed -->
+                <div id="handArea">
+                    <img id="hands" src="images/hands.png" alt="Hands to wash" draggable="false">
+                    <!-- Dirt and germs on the hands -->
+                    <div id="dirt" aria-hidden="true">
+                        <span class="dirtSpot" style="left:20%;top:46%">●</span>
+                        <span class="dirtSpot" style="left:33%;top:35%">🦠</span>
+                        <span class="dirtSpot" style="left:25%;top:64%">●</span>
+                        <span class="dirtSpot" style="left:65%;top:35%">●</span>
+                        <span class="dirtSpot" style="left:73%;top:49%">🦠</span>
+                        <span class="dirtSpot" style="left:68%;top:65%">●</span>
+                    </div>
+                    <!-- Soap stays on until rinsing -->
+                    <span id="bubbles" hidden aria-hidden="true">🫧　🫧<br>🫧　🫧</span>
+                </div>
+            </div>
+            <p id="washTime" hidden>Wash time: <strong id="washSeconds">5</strong> seconds</p>
+            <!-- Real washing time and game time -->
+            <p id="washReminder">Remember! In real life, you should wash your hands with soap for at least 20 seconds.</p>
+            <!-- Buttons work with mouse, touch and keyboard -->
+            <div class="actions" id="washActions">
+                <button data-step="wet"><img src="images/sink.png" alt="">Wet</button>
+                <button data-step="soap"><img src="images/soap.png" alt="">Soap</button>
+                <button data-step="wash"><img src="images/hands.png" alt="">Wash</button>
+                <button data-step="rinse"><img src="images/sink.png" alt="">Rinse</button>
+                <button data-step="dry"><img src="images/towel.png" alt="">Dry</button>
+                <button data-step="food"><img src="images/pizza_base.png" alt="">🔒 Food</button>
+            </div>
+            <p id="washFeedback" class="feedback" role="status"></p>
+            <button id="openKitchen" class="primary" hidden>Start making pizzas</button>
+        </section>
+        <!-- Same pizza layout for all 4 orders -->
+        <section id="pizzaGame" class="panel" hidden>
+            <h1 id="orderTitle" tabindex="-1"></h1>
+            <p>Copy the order. Drag each ingredient onto your pizza.</p>
+            <div class="pizzas">
+                <div><h2>Customer's pizza</h2><div class="pizza" id="customerPizza"><img class="base" src="images/pizza_base.png" alt="Customer pizza base"></div></div>
+                <div><h2>Your pizza</h2><div class="pizza" id="playerPizza" aria-label="Your pizza preparation area"><img class="base" src="images/pizza_base.png" alt="Your pizza base"></div></div>
+            </div>
+            <!-- Recipe in text for screen readers too -->
+            <p id="recipe" class="recipe"></p>
+            <div id="ingredients" class="actions"></div>
+            <p id="pizzaFeedback" class="feedback" role="status"></p>
+            <div id="payment" hidden role="status"></div>
+            <button id="nextPizza" class="primary" hidden>Next Pizza</button>
+        </section>
+        <!-- Coins and top 3 scores -->
+        <section id="results" class="panel" hidden>
+            <h1 id="resultTitle" tabindex="-1"></h1>
+            <img id="resultAvatar" alt="Your chef">
+            <h2 id="resultName"></h2>
+            <p id="resultScore"></p>
+            <p id="medal"></p>
+            <h2>Top three chefs</h2><ol id="leaderboard"></ol>
+            <p id="storageMessage" role="status"></p>
+            <button id="playAgain" class="primary">Play Again</button><button id="mainMenu">Main Menu</button>
+        </section>
+    </main>
+    <!-- One audio player to avoid sounds playing together -->
+    <audio id="voice" preload="none"></audio>
+    <audio id="music" src="sounds/bensound-buddy.mp3" loop preload="none"></audio>
+</body>
+</html>
