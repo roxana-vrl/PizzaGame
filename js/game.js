@@ -147,7 +147,10 @@ function updateWashGuide() { // Highlight the next washing step
 function washAction(action) { // Check the washing order
     if (!active || clean) { return; } 
     if (steps.indexOf(action) !== -1 && steps.indexOf(action) < step) { return; } // Ignore steps already completed
-    if (action === 'food') { wrong('washFeedback','Wash your hands before touching food!'); return; } // Food is locked until hands are clean
+    if (action === 'food') {
+    el('washFeedback').textContent = 'Wash your hands before touching food!';
+    return;
+} // Food is locked until hands are clean
     if (action === 'wash' && step === 2 && el('washTime').hidden === false) { return; } // Do not restart the wash timer
     if (action !== steps[step]) { wrong('washFeedback',instructions[step]); return; } 
     if (action === 'wash') { // Start the 5 second wash
