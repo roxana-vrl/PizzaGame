@@ -116,7 +116,7 @@ function startGame() { // Reset the game for a new player
     el('washSeconds').textContent = 5; 
     screen('wash'); 
     countdown(90); // Give 90 seconds for washing
-    el('music').volume = 0.12; 
+    el('music').volume = 0.03; 
     el('music').pause(); // Pause music during the reminder
     sound('wash_hands_karma'); 
 }
