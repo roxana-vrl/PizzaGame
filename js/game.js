@@ -105,6 +105,8 @@ el('startForm').onsubmit = function(event) { // Check the name before starting
 function startGame() { // Reset the game for a new player
     stop(); 
     coins = 0; level = 0; step = 0; lives = 3; clean = false; active = true;
+    // Lock the food at the start of the game
+document.querySelector('[data-step="food"]').lastChild.textContent = '🔒 Food';
     gameStartedAt = performance.now(); gameElapsed = null; // Start a fresh stopwatch for each game 
     el('chef').src = 'images/' + avatar + '.png'; 
     el('chefName').textContent = player; 
@@ -173,6 +175,8 @@ function washAction(action) { // Check the washing order
     updateWashGuide(); 
     if (step === steps.length) { // Check if all washing steps are done
         clean = true; stop(); // Unlock the kitchen
+        // Remove the food lock
+document.querySelector('[data-step="food"]').lastChild.textContent = 'Food';
         if (!muted) { el('music').play().catch(function() {}); } 
         el('washStep').textContent = 'Great job! Your hands are clean!'; 
         el('washFeedback').textContent = 'You can now touch food safely.'; 
