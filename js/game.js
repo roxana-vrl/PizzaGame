@@ -164,7 +164,14 @@ function updateWashGuide() { // Highlight the next washing step
     }
 }
 function washAction(action) { // Check the washing order
-    if (!active || clean) { return; } 
+
+    // Open the kitchen when the unlocked food button is clicked
+    if (action === 'food' && clean && !el('wash').hidden) {
+        loadPizza();
+        return;
+    }
+
+    if (!active || clean) { return; }
     if (steps.indexOf(action) !== -1 && steps.indexOf(action) < step) { return; } // Ignore steps already completed
     if (action === 'food') {
     el('washFeedback').textContent = 'Wash your hands before touching food!';
