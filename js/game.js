@@ -135,7 +135,7 @@ document.querySelector('[data-step="food"]').lastChild.textContent = '🔒 Food'
     el('washSeconds').textContent = 5; 
     screen('wash'); 
     countdown(90); // Give 90 seconds for washing
-    el('music').volume = 0.03; 
+    el('music').volume = 0.45; 
     el('music').pause(); // Pause music during the reminder
     sound('wash_hands_karma'); 
 }
